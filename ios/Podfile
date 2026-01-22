@@ -15,6 +15,10 @@ if linkage != nil
 end
 
 target 'ron72' do
+  pod 'GoogleSignIn'
+  # If using SwiftUI:
+  pod 'GoogleSignInSwiftSupport'
+
   config = use_native_modules!
 
   use_react_native!(
