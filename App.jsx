@@ -6,17 +6,15 @@
  */
 
 import {
-  StatusBar,
   useColorScheme,
   View,
   Text,
-  Button,
   PermissionsAndroid,
   Platform,
   Alert,
   Linking,
+  Pressable,
 } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 import Geolocation from 'react-native-geolocation-service';
 import './global.css';
 
@@ -30,18 +28,80 @@ import {
 } from '@react-native-google-signin/google-signin';
 import { useState } from 'react';
 
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { enableScreens } from 'react-native-screens';
+import Ionicons from 'react-native-vector-icons/Ionicons';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+
+enableScreens(); // Call this before any components render
+const Tab = createBottomTabNavigator();
+
 function App() {
   const isDarkMode = useColorScheme() === 'dark';
 
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <NavigationContainer>
+      <Tab.Navigator
+        screenOptions={({ route }) => ({
+          headerShown: false,
+          tabBarIcon: ({ color, size }) => {
+            let iconName;
+            if (route.name === 'Home') iconName = 'home';
+            else if (route.name === 'Settings') iconName = 'settings';
+
+            return <Ionicons name={iconName} size={20} color={color} />;
+          },
+          tabBarActiveTintColor: '#2f95dc',
+          tabBarInactiveTintColor: 'gray',
+          tabBarIndicatorStyle: { backgroundColor: '#2f95dc', height: 3 },
+          tabBarLabelStyle: { fontWeight: 'bold', fontSize: 13 },
+        })}
+      >
+        <Tab.Screen name="Home" component={HomeStackScreen} />
+        <Tab.Screen name="Settings" component={SettingsStackScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }
 
-function AppContent() {
+const HomeStack = createNativeStackNavigator();
+const SettingsStack = createNativeStackNavigator();
+
+function HomeStackScreen() {
+  return (
+    <HomeStack.Navigator>
+      <HomeStack.Screen name="Home" component={HomeScreen} />
+      <HomeStack.Screen name="Details" component={DetailsScreen} />
+    </HomeStack.Navigator>
+  );
+}
+
+function SettingsStackScreen() {
+  return (
+    <SettingsStack.Navigator>
+      <SettingsStack.Screen name="Settings" component={SettingsScreen} />
+    </SettingsStack.Navigator>
+  );
+}
+
+function DetailsScreen() {
+  return (
+    <View className="flex justify-center items-center">
+      <Text>Here's the details page</Text>
+    </View>
+  );
+}
+
+function SettingsScreen() {
+  return (
+    <View className="flex justify-center items-center">
+      <Text>This is Settings Page</Text>
+    </View>
+  );
+}
+
+function HomeScreen({ navigation }) {
   const [location, setLocation] = useState(null);
 
   // Request permission for Android
@@ -106,7 +166,7 @@ function AppContent() {
   };
 
   return (
-    <View className="flex-1 justify-center items-center bg-white">
+    <View className="flex-1 w-full justify-center items-center bg-white">
       {/* Nativewind */}
       <Text className="text-lg font-bold text-blue-500">
         Hello, NativeWind without Expo!
@@ -118,10 +178,31 @@ function AppContent() {
         color={GoogleSigninButton.Color.Dark} // e.g., Dark, Light
       />
       {/* Geolocation */}
-      <View>
+      <View className="flex">
         <Text>Latitude: {location?.coords.latitude}</Text>
         <Text>Longitude: {location?.coords.longitude}</Text>
-        <Button title="Get Location" onPress={getLocation} />
+      </View>
+
+      <View className="w-[150px]">
+        <Pressable
+          onPress={getLocation}
+          className="bg-amber-500 p-4 mt-5 rounded-lg flex justify-center"
+        >
+          <Text className="color-white font-semibold text-center">
+            Get Location
+          </Text>
+        </Pressable>
+      </View>
+
+      <View className="w-[150px]">
+        <Pressable
+          onPress={() => navigation.navigate('Details')}
+          className="bg-red-600 p-4 mt-5 rounded-lg flex justify-center"
+        >
+          <Text className="color-white font-semibold text-center">
+            Go to Details
+          </Text>
+        </Pressable>
       </View>
     </View>
   );
